@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My personal dark factory | Simone Vellei</title>
-<meta name="description" content="A senior backend engineer's personal dark factory: spec-driven, AI-first, craftsman-grounded. Built with it: phero, packtrail, stiggy, and cicoria, the terminal workspace it runs from.">
+<meta name="description" content="A senior backend engineer's personal dark factory: spec-driven, AI-first, craftsman-grounded. Built with it: phero, packtrail, stiggy, mcpfold, and cicoria, the terminal workspace it runs from.">
 <link rel="canonical" href="https://simonevellei.com/darkfactory/">
 <meta property="og:title" content="My personal dark factory | Simone Vellei">
-<meta property="og:description" content="Spec-driven, AI-first, craftsman-grounded. phero, packtrail, stiggy and cicoria.">
+<meta property="og:description" content="Spec-driven, AI-first, craftsman-grounded. phero, packtrail, stiggy, mcpfold and cicoria.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://simonevellei.com/darkfactory/">
 <style>
@@ -154,7 +154,7 @@ footer { padding: 36px 0 60px; border-top: 1px solid var(--line); color: var(--m
   <section id="stack" class="built">
     <h2>The stack the factory built</h2>
     <div class="prose">
-      <p>Three open source Go projects, each with one job, layered so that each can be used alone. All three were built with the process above, and each repository carries the specs and gates that made that possible. The factory also built its own <a href="#workbench">workbench</a>.</p>
+      <p>Three open source Go projects, each with one job, layered so that each can be used alone, plus a small <a href="#mcpfold">code mode tool</a> for MCP. All of them were built with the process above, and each repository carries the specs and gates that made that possible. The factory also built its own <a href="#workbench">workbench</a>.</p>
     </div>
 
     <div class="layers" role="img" aria-label="Layer diagram: stiggy runs on packtrail, which runs on phero">
@@ -171,13 +171,15 @@ footer { padding: 36px 0 60px; border-top: 1px solid var(--line); color: var(--m
         <div class="layer">Layer 1 &middot; Agents</div>
         <h3>phero</h3>
         <p class="tag">The chemical language of AI agents.</p>
-        <p>A Go framework for multi-agent systems. Small composable packages instead of a monolith, with a provider-agnostic LLM layer for OpenAI-compatible endpoints and Anthropic.</p>
+        <p>A Go framework for multi-agent systems. Small composable packages instead of a monolith, with a provider-agnostic LLM layer for OpenAI-compatible endpoints, Anthropic and Gemini.</p>
         <ul>
           <li>Agent orchestration with tool execution, chat loops and runtime handoffs</li>
           <li>Function tools with automatic JSON Schema, skills from <code>SKILL.md</code> files, and MCP servers as tools</li>
           <li>Memory, embeddings, RAG and vector stores (Qdrant, PostgreSQL/pgvector, Weaviate)</li>
           <li>A2A and a NATS agent protocol, so agents can be discovered and called over pub/sub</li>
           <li>LLM middleware (retry, rate limit, guardrails, semantic cache) and typed tracing with OpenTelemetry</li>
+          <li>Permissions with allow, ask and deny rules for tools, read-only roots for the file tools, and caps on tool output and model output</li>
+          <li>Context compaction: summarize a long conversation with a bounded, replaceable summary, and keep sessions in JSON files</li>
         </ul>
         <p class="specs"><strong>How it is specified:</strong> package-by-package conventions in <code>CLAUDE.md</code>, end-to-end tests against real services, and an append-only review backlog where each finding is closed with a regression test.</p>
         <div class="btns">
@@ -193,7 +195,8 @@ footer { padding: 36px 0 60px; border-top: 1px solid var(--line); color: var(--m
         <p>Workflows as data, not as code. You declare a graph and the engine interprets it. Every execution is an ordered event log, and state, timers, jobs and the visibility index are all derived from it.</p>
         <ul>
           <li>Event-sourced, so time travel, forks, replays and audit come for free</li>
-          <li>Tasks, choices, fan-out and join, human-in-the-loop awaits, dynamic maps, subflows and failure routing</li>
+          <li>Tasks, choices, fan-out and join (including a <code>min:N</code> policy), human-in-the-loop awaits, dynamic maps, subflows and failure routing</li>
+          <li>Attempt records for every try of a task, trace ids in logs, readiness probes, and a stream of finished executions</li>
           <li>Workers in any language over a small versioned JSON protocol</li>
           <li>Agnostic by design: no agents, LLMs or tokens in the core</li>
           <li>No database and no coordinator: single-writer appends with expected-sequence checks, and everything else in NATS</li>
@@ -215,11 +218,42 @@ footer { padding: 36px 0 60px; border-top: 1px solid var(--line); color: var(--m
           <li>Crews and patterns: supervisor, swarm, evaluator-optimizer, debate and plan-execute, expanded into plain flows</li>
           <li>Validation that reports every problem with its line, and a compiler you can inspect</li>
           <li>Execution control from the CLI: signal, resume, fork, rerun, cancel and watch progress</li>
+          <li>A browser designer (<code>stiggy-design</code>) and a dashboard (<code>stiggy-dashboard</code>) that shows every attempt of every step</li>
+          <li>OpenTelemetry tracing, richer step reports, and flows that tolerate failed branches</li>
         </ul>
         <p class="specs"><strong>How it is specified:</strong> a reference doc, golden tests for the compiler, live end-to-end scenarios against a real model, and a hard architecture rule: stiggy never touches NATS directly, and a type-based guard test enforces it.</p>
         <div class="btns">
           <a class="btn primary" href="https://github.com/henomis/stiggy">Repository</a>
           <a class="btn" href="https://simonevellei.com/stiggy/">Website and docs</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section id="mcpfold" class="built">
+    <h2>A tool on the side</h2>
+    <div class="prose">
+      <p>Not a layer of the stack, but the same habits. It makes the tools an agent uses cheaper to carry.</p>
+    </div>
+
+    <div class="stack">
+
+      <article class="project" id="mcpfold">
+        <div class="layer">Tooling &middot; MCP</div>
+        <h3>mcpfold</h3>
+        <p class="tag">Code mode for MCP, in Go.</p>
+        <p>Serves a whole tool API to an LLM through just two MCP tools. The model reads short TypeScript declarations instead of long JSON schemas, and the data between tool calls never passes through its context.</p>
+        <ul>
+          <li><code>search</code> finds tools by keyword, and <code>execute</code> runs JavaScript that calls them as <code>tools.name(input)</code> in a sandbox</li>
+          <li>Server mode for typed Go functions, and proxy mode in front of MCP servers you already have</li>
+          <li>A ready <code>mcpfold</code> command and Docker image: several upstreams over stdio, HTTP or SSE, with no Go code</li>
+          <li>Two sandboxes, QuickJS on WebAssembly for untrusted code and goja for trusted code, with limits on time, tool calls, output and memory</li>
+        </ul>
+        <p class="specs"><strong>How it is specified:</strong> server and proxy tests run against both sandbox backends, and it uses the same lint configuration as phero.</p>
+        <div class="btns">
+          <a class="btn primary" href="https://github.com/henomis/mcpfold">Repository</a>
+          <a class="btn" href="https://simonevellei.com/mcpfold/docs.html">Website and docs</a>
         </div>
       </article>
 
@@ -244,7 +278,11 @@ footer { padding: 36px 0 60px; border-top: 1px solid var(--line); color: var(--m
           <li>Review of what a session changed, uncommitted or since the commit it started on, in full-screen diffs with search and hunk navigation</li>
           <li>Notes on lines of code, sent to the agent as one message</li>
           <li>A message queue that sends each message when the agent ends its turn</li>
-          <li>Full integration with Claude Code through hooks, and any other command-line agent with status guessed from terminal activity</li>
+          <li>A git worktree for a session when another one already works in its directory, and two sessions shown at once</li>
+          <li>A backlog board, a timeline of what the agents did and what you did, and stats over days</li>
+          <li>A load meter and health view that tell you when supervising asks too much of you</li>
+          <li>Questions passed from one session to another, and a web cockpit to follow your sessions from the phone</li>
+          <li>Full integration with Claude Code, GitHub Copilot CLI and Codex CLI through hooks, and any other command-line agent with status guessed from terminal activity</li>
         </ul>
         <p class="specs"><strong>How it is specified:</strong> a <code>CLAUDE.md</code> with a one-way dependency architecture, and end-to-end tests that build the binary and drive it in a real pseudo-terminal against a scratch git project, with a script standing in for the agent and emitting real hook events. Every user-visible change is documented in four places, and every setting is treated as a compatibility promise.</p>
         <div class="btns">
